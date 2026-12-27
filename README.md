@@ -27,6 +27,7 @@ It shows where converted SQL silently returns other numbers, fixes it, and prove
 | **Five silent traps** | Duplicates, letter case, rounding, division and `NULL` order: [each one measured, explained and fixed](docs/differences.md). |
 | **Totals are not enough** | With only the letter-case fix missing, total revenue is still exact, but the channel report has 3,450 rows instead of 1,456. |
 | **Independent check** | The emulator shares no code with the dbt models, so an error in one does not hide in the other. |
+| **Portable by design** | One `--target` option chooses the warehouse, and the source and target can both be [replaced](#swap-a-platform). |
 | **Planned like a real migration** | A [cutover plan](docs/cutover_plan.md) with phases, go or no-go criteria and a way back. |
 
 ---
@@ -150,15 +151,29 @@ An independent project, built to the standards of a production system. Each one 
 
 ## Swap a platform
 
-The method is the same for any warehouse migration: convert, run in parallel, compare every value. The source and the target can both be replaced.
+The method is the same for any warehouse migration: convert, run in parallel, compare every value. Platform details are kept in four places:
 
-| Replace | By | What changes |
-|---|---|---|
-| **Teradata** (source) | Oracle, SQL Server, Amazon Redshift | The dialect in `convert.py` ([sqlglot](https://github.com/tobymao/sqlglot) reads all three), and the emulated behaviour: every system has its own rules for rounding, letter case and `NULL` |
-| **Snowflake** (target) | DuckDB | Nothing: `--target duckdb`. **Verified** in CI |
-| **Snowflake** (target) | BigQuery, Databricks SQL, Amazon Redshift | A dbt profile, a loader in `warehouse.py`, and a rounding macro for the engine: BigQuery has [`ROUND_HALF_EVEN`](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/mathematical_functions), Databricks has [`bround`](https://docs.databricks.com/aws/en/sql/language-manual/functions/bround). By design, not run |
+- `Warehouse` in `warehouse.py` is one small interface (`query`, `run`, `load`) over every engine
+- `dbt/profiles.yml` has one entry for each target
+- a dbt macro with a version for each engine handles rounding, which is where the engines differ most
+- `convert.py` sets the SQL dialects to read and write
 
-The reconciliation needs no change. It would show any difference in behaviour that a new platform brings.
+| Layer | Used here | Can switch to | How to switch | Status |
+|---|---|---|---|---|
+| **Target** | DuckDB | Snowflake | `--target snowflake` | DuckDB **verified** in CI; Snowflake written, not run yet |
+| **Target** | DuckDB, Snowflake | BigQuery, Databricks SQL, Amazon Redshift | The four steps below | *By design* |
+| **Source** | Teradata | Oracle, SQL Server, Amazon Redshift | Change the dialect and the script clean-up in `convert.py` ([sqlglot](https://github.com/tobymao/sqlglot) reads all three). For a real system, export its results to `data/legacy_results` in place of the emulator's | *By design* |
+| **Extract files** | Local folder, loaded to a Snowflake stage | Amazon S3, Azure Blob Storage, Google Cloud Storage | Make `raw.extracts` an external stage and remove the `put` in `warehouse.py` | *By design* |
+| **Reconciliation** | Every row and column | Nothing to switch | It compares plain rows from `query()`, so it works with any engine | **Verified** on DuckDB |
+
+**Verified** means it has been run. *By design* means the switching point exists, but that platform has not been run yet.
+
+**Add a warehouse in four steps**, for example BigQuery:
+
+1. Add its adapter to `requirements.txt` and an entry to `dbt/profiles.yml`.
+2. Add its connection, column types and file load to `Warehouse`, and its name to `--target` in `pipeline.py`.
+3. Add its version of the rounding macro, `bigquery__cast_half_even`. BigQuery has [`ROUND_HALF_EVEN`](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/mathematical_functions), Databricks has [`bround`](https://docs.databricks.com/aws/en/sql/language-manual/functions/bround).
+4. Set the output dialect in `convert.py`, run the pipeline, and let the reconciliation show any difference that is left.
 
 ---
 
