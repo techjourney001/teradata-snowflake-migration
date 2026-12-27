@@ -4,9 +4,9 @@ from decimal import Decimal
 
 import pytest
 
-from legacy import emulator
-from src import generate_data
-from src.generate_data import EXTRACTS, HEADERS, write
+from ads_migration import generate_data
+from ads_migration import legacy_emulator as emulator
+from ads_migration.generate_data import EXTRACTS, HEADERS, write
 
 
 @pytest.fixture

@@ -4,9 +4,9 @@ from decimal import Decimal
 
 import pytest
 
-from src import warehouse
-from src.convert import CONVERTED, convert, converted_scripts
-from src.reconcile import compare
+from ads_migration import warehouse
+from ads_migration.convert import CONVERTED, convert, converted_scripts
+from ads_migration.reconcile import compare
 
 LEGACY = [["2024-01-01", "search", "2000", "20", "10.00", "0.50", "10"],
           ["2024-01-01", "email", "1000", "5", "4.00", "0.20", "5"]]

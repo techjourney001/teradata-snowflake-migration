@@ -1,9 +1,9 @@
 """Convert the legacy jobs to Snowflake SQL automatically, with sqlglot.
 
-    python -m src.convert           # writes migration/converted/*.sql
+    python -m ads_migration.convert           # writes migration/converted/*.sql
 
 This is the "straight conversion" of the project: the syntax is right and every statement runs, but nothing is
-changed for the places where the same SQL gives another answer. src/pipeline.py runs it next to the dbt models to
+changed for the places where the same SQL gives another answer. pipeline.py runs it next to the dbt models to
 measure how far off it is.
 """
 from __future__ import annotations
@@ -14,7 +14,7 @@ from pathlib import Path
 import sqlglot
 from sqlglot import exp
 
-from src.generate_data import ROOT
+from ads_migration.generate_data import ROOT
 
 LEGACY, CONVERTED = ROOT / "legacy" / "teradata", ROOT / "migration" / "converted"
 RAW_NAMES = {"campaign_snapshot": "campaigns", "ad_performance_delivery": "ad_performance",

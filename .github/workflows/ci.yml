@@ -24,4 +24,4 @@ jobs:
       - name: Unit tests
         run: pytest -q
       - name: Migrate and reconcile on DuckDB
-        run: python -m src.pipeline
+        run: python -m ads_migration.pipeline

@@ -1,6 +1,6 @@
 """Simulated advertising extracts, as the legacy warehouse would export them.
 
-    python -m src.generate_data
+    python -m ads_migration.generate_data
 
 Two deliveries, like a real cutover: the history up to November 2024, then December while both systems run in
 parallel. The awkward parts are deliberate, because they behave differently in Teradata and Snowflake:
@@ -15,7 +15,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 EXTRACTS = ROOT / "data" / "extracts"
 CUTOVER = date(2024, 12, 1)
 WORDS = ["Northern", "Atlas", "Summit", "Riverside", "Pioneer", "Crown", "Harbour", "Apex", "Meridian", "Granite"]
