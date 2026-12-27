@@ -158,6 +158,22 @@ The method is the same for any warehouse migration: convert, run in parallel, co
 - a dbt macro with a version for each engine handles rounding, which is where the engines differ most
 - `convert.py` sets the SQL dialects to read and write
 
+```mermaid
+flowchart LR
+    SO["<b>Source</b><br/>Teradata<br/>⇄ Oracle · SQL Server<br/>Amazon Redshift"]:::design --> CORE
+    EX["<b>Extract files</b><br/>Local folder<br/>⇄ S3 · Azure Blob<br/>Google Cloud Storage"]:::design --> CORE
+    CORE["<b>Migration method</b><br/>convert, run in parallel,<br/>compare every value<br/><i>stays the same</i>"]:::core
+    CORE --> W{{"<b>Warehouse interface</b><br/>--target"}}:::core
+    W --> DU["<b>DuckDB</b><br/>runs in CI"]:::verified
+    W --> SN["<b>Snowflake</b><br/>written, not run yet"]:::design
+    W --> OT["<b>BigQuery · Redshift<br/>Databricks SQL</b><br/>four steps to add"]:::design
+    classDef core fill:#1f4e79,stroke:#1f4e79,color:#ffffff
+    classDef verified fill:#d9f2e3,stroke:#1a7f37,stroke-width:2px,color:#10331c
+    classDef design fill:#f3f4f6,stroke:#6b7280,stroke-dasharray:5 4,color:#1f2937
+```
+
+Blue: stays the same. Green: verified, at least one of the options has been run. Grey, dashed: by design, not run yet.
+
 | Layer | Used here | Can switch to | How to switch | Status |
 |---|---|---|---|---|
 | **Target** | DuckDB | Snowflake | `--target snowflake` | DuckDB **verified** in CI; Snowflake written, not run yet |
