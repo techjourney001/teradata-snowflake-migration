@@ -1,6 +1,6 @@
 """The legacy results to reconcile against.
 
-    python -m legacy.emulator
+    python -m ads_migration.legacy_emulator
 
 There is no Teradata system behind this project. This module applies the documented Teradata behaviour that the
 legacy jobs in legacy/teradata rely on, in plain Python, and writes what those jobs would have produced:
@@ -20,7 +20,7 @@ from collections import defaultdict
 from decimal import ROUND_HALF_EVEN, Decimal
 from pathlib import Path
 
-from src.generate_data import EXTRACTS, ROOT, write
+from ads_migration.generate_data import EXTRACTS, ROOT, write
 
 RESULTS = ROOT / "data" / "legacy_results"
 REPORTS = {

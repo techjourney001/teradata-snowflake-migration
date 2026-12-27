@@ -1,35 +1,45 @@
-# Teradata to Snowflake Migration, Reconciled to the Penny
+# Teradata to Snowflake Migration
 
-> **Personal project.** Converts a small advertising warehouse from Teradata SQL to dbt models for Snowflake, then compares every row and column with the legacy results. The data is simulated, and there is no real Teradata system behind it: the legacy results come from a Python emulator of documented Teradata behaviour.
+**An advertising warehouse moved from Teradata SQL to dbt models for Snowflake, and reconciled with the legacy results to the penny.**
+It shows where converted SQL silently returns other numbers, fixes it, and proves the result. All data is simulated.
+
+[![CI](https://github.com/techjourney001/teradata-snowflake-migration/actions/workflows/ci.yml/badge.svg)](https://github.com/techjourney001/teradata-snowflake-migration/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+![Snowflake](https://img.shields.io/badge/Snowflake-29B5E8?style=for-the-badge&logo=snowflake&logoColor=white)
+![Teradata](https://img.shields.io/badge/Teradata-F37440?style=for-the-badge&logo=teradata&logoColor=white)
+![dbt](https://img.shields.io/badge/dbt-FF694B?style=for-the-badge&logo=dbt&logoColor=white)
+![SQL](https://img.shields.io/badge/SQL-4479A1?style=for-the-badge)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?style=for-the-badge&logo=duckdb&logoColor=black)
+![pytest](https://img.shields.io/badge/pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+
+> Inspired by my professional experience at a large e-commerce company, where I worked with advertising data and migrated data from Teradata to a big data platform.
+> This is an independent project: it contains no company code, data or internal designs. There is no Teradata system behind it; the legacy results come from an emulator of documented Teradata behaviour.
 >
 > **Status:** verified on DuckDB, locally and in CI. The Snowflake setup, loading and dbt target are written but have not been run on a Snowflake account yet.
 
-![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
-![Snowflake](https://img.shields.io/badge/Snowflake-29B5E8?logo=snowflake&logoColor=white)
-![dbt](https://img.shields.io/badge/dbt-FF694B?logo=dbt&logoColor=white)
-![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)
-![CI](../../actions/workflows/ci.yml/badge.svg)
+## Highlights
 
-## The Problem
+| | |
+|---|---|
+| **0 differences** | Every row and column of three tables matches the legacy results, after the history load and after the parallel run. |
+| **Five silent traps** | Duplicates, letter case, rounding, division and `NULL` order: [each one measured, explained and fixed](docs/differences.md). |
+| **Totals are not enough** | With only the letter-case fix missing, total revenue is still exact, but the channel report has 3,450 rows instead of 1,456. |
+| **Independent check** | The emulator shares no code with the dbt models, so an error in one does not hide in the other. |
+| **Planned like a real migration** | A [cutover plan](docs/cutover_plan.md) with phases, go or no-go criteria and a way back. |
 
-Converting the SQL is the easy part. A converted query can run without an error and still return other numbers, because Teradata and Snowflake treat duplicates, letter case, rounding, division and `NULL` differently. This project measures that, fixes it, and proves the result.
+---
 
-## Results
+## The business problem
 
-Measured on DuckDB after both deliveries, compared with the legacy results:
+A company retires its Teradata warehouse. Finance and advertisers will compare the new reports with the old ones, and one unexplained penny costs trust. Converting the SQL is the easy part: a converted query can run without an error and still return other numbers, because the two systems treat the same SQL differently.
 
-| Table | Rows | Straight conversion | dbt models |
-|---|---|---|---|
-| `ad_performance` | 13,548 | 62 extra rows, 439 rows different | **0 differences** |
-| `channel_daily` | 1,456 | 1,994 extra rows, all 1,456 rows different | **0 differences** |
-| `advertiser_monthly_top10` | 120 | 2 missing, 2 unexpected, 87 rows different | **0 differences** |
+The questions are which numbers change, why, and how to prove that none are left.
 
-- **Totals are not enough.** With only the letter-case fix missing, total revenue matches exactly, yet the channel report has 3,450 rows instead of 1,456.
-- **Small errors hide.** The rounding difference is 1p on 439 of 13,548 fees: £4.39 in total.
+---
 
-All five differences, their measured effect and the fix: [docs/differences.md](docs/differences.md).
-
-## How It Works
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -44,62 +54,145 @@ flowchart LR
 ```
 
 1. **History load.** Everything up to November 2024 is loaded, built and reconciled.
-2. **Parallel run.** December arrives as a second delivery, including rows already sent in November. dbt merges it, and the result is reconciled again.
-3. **Straight conversion.** The legacy jobs, converted automatically, run on the same data to show what would have gone wrong.
+2. **Parallel run.** December arrives as a second delivery, with some rows that were already sent in November. dbt merges it, and the result is reconciled again.
+3. **Straight conversion.** The legacy jobs, converted automatically with sqlglot, run on the same data to show what would have gone wrong.
 
-- **Two targets, one set of models.** The dbt models are written for Snowflake and also run on DuckDB, so CI can check them without an account. Only the rounding macro differs per engine.
-- **Independent check.** The emulator shares no code with the models, so an error in one does not hide in the other.
-- **Safe to run again.** Loading a delivery twice replaces it, and the merge does not duplicate rows.
-- **Cost control designed in.** The Snowflake setup uses an X-Small warehouse, suspended after 60 seconds, with a hard stop at 5 credits.
+---
 
-## Project Structure
+## Results
 
-```
-├── legacy/
-│   ├── teradata/          # The legacy tables and BTEQ jobs
-│   └── emulator.py        # What those jobs would have produced
-├── migration/converted/   # The same jobs after automatic conversion
-├── dbt/                   # The migrated models, macros and tests
-├── snowflake/setup.sql    # Warehouse, credit limit, role and service user
-├── src/
-│   ├── generate_data.py   # Simulated extracts
-│   ├── convert.py         # Teradata SQL to Snowflake SQL
-│   ├── warehouse.py       # Loading, for DuckDB and Snowflake
-│   ├── reconcile.py       # Row-by-row comparison
-│   └── pipeline.py        # Runs everything
-├── tests/                 # 18 tests: emulator, converter, loader, reconciliation
-├── data/                  # Extracts and legacy results
-└── results/               # The reconciliation report of the last run
-```
+Measured on DuckDB after both deliveries, compared with the legacy results. Full report: [`results/duckdb.json`](results/duckdb.json).
 
-## Run It
+| Table | Rows | Straight conversion | dbt models |
+|---|---|---|---|
+| `ad_performance` | 13,548 | 62 extra rows, 439 rows different | **0 differences** |
+| `channel_daily` | 1,456 | 1,994 extra rows, all 1,456 rows different | **0 differences** |
+| `advertiser_monthly_top10` | 120 | 2 missing, 2 unexpected, 87 rows different | **0 differences** |
+
+What each difference costs if it is the only one missed:
+
+| Difference | Effect |
+|---|---|
+| Teradata `SET` tables discard repeated rows | 62 extra rows, revenue £39,806.03 too high |
+| Teradata ignores letter case and trailing spaces | Totals correct, channel report split into 3,450 rows |
+| `CAST` rounds an exact half to the even digit | 439 fees 1p too high, £4.39 in total |
+| `BIGINT / BIGINT` is truncated | All 1,456 click rates different |
+| `NULL` sorts lowest | Every real top-10 row replaced by an advertiser with no revenue |
+
+---
+
+## Testing and CI
+
+Every pull request runs [`ci.yml`](.github/workflows/ci.yml):
+
+| Check | What it covers |
+|---|---|
+| `ruff check` | Python code style and errors |
+| 18 pytest tests | The emulated Teradata behaviour, the converter, repeated loading, and the reconciliation itself: it must report one penny, one missing row and one split group |
+| dbt tests | One row per campaign and day, known channels, valid campaigns, no conflicting deliveries |
+| Full migration | Both deliveries on DuckDB. The run fails if a single value differs |
+
+---
+
+## Run it
 
 No account needed (Python 3.11):
 
 ```bash
 pip install -r requirements-dev.txt
 pytest
-python -m src.pipeline
+python -m ads_migration.pipeline
 ```
 
-### Run It on Snowflake
-
-Not tested on a Snowflake account yet.
+<details>
+<summary>Run it on Snowflake (not tested on an account yet)</summary>
 
 1. Create a key pair outside the repository:
    ```bash
    openssl genrsa 2048 | openssl pkcs8 -topk8 -nocrypt -inform PEM -out ~/.snowflake/ads_migration.p8
    openssl rsa -in ~/.snowflake/ads_migration.p8 -pubout
    ```
-2. Run [snowflake/setup.sql](snowflake/setup.sql) in Snowsight and set the public key on the service user.
+2. Run [snowflake/setup.sql](snowflake/setup.sql) in Snowsight and set the public key on the service user. The script creates an X-Small warehouse that is suspended after 60 seconds and has a hard stop at 5 credits.
 3. Set `SNOWFLAKE_ACCOUNT` (`organisation-account`), `SNOWFLAKE_USER=ads_migration_svc` and `SNOWFLAKE_PRIVATE_KEY_PATH`, then:
    ```bash
-   python -m src.pipeline --target snowflake
+   python -m ads_migration.pipeline --target snowflake
    ```
 
-## Limitations
+</details>
 
-- **Snowflake run pending.** DuckDB follows the Snowflake behaviour that matters here (duplicates, letter case, rounding, division), but only a run on Snowflake can confirm it.
-- **Emulated source.** The emulator covers only the Teradata behaviour these jobs use. In a real migration the legacy results would be exported from Teradata itself.
-- **Small data.** About 13,600 rows, so this shows correctness, not performance or cost at scale.
-- **Four jobs.** Stored procedures, macros and security roles are not covered.
+---
+
+## Engineering standards
+
+An independent project, built to the standards of a production system. Each one can be checked in this repository.
+
+| Standard | How it is applied | Evidence |
+|---|---|---|
+| **Code quality** | Linting on every pull request, a standard Python package, pinned dependencies | [`ci.yml`](.github/workflows/ci.yml), [`pyproject.toml`](pyproject.toml) |
+| **Change control** | `main` is protected: a change needs a pull request and a full reconciliation without differences | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| **Security** | Key-pair sign-in, no stored passwords, a role that owns only this database, secret scanning | [`SECURITY.md`](SECURITY.md), [`setup.sql`](snowflake/setup.sql) |
+| **Data quality** | dbt tests, and a comparison of every value with an independent source | [`reconcile.py`](src/ads_migration/reconcile.py), [report](results/duckdb.json) |
+| **Cost control** | Smallest warehouse, automatic suspension, a hard credit limit | [`setup.sql`](snowflake/setup.sql) |
+| **Migration governance** | Phases, go or no-go criteria, risks and a way back | [`cutover_plan.md`](docs/cutover_plan.md) |
+
+<details>
+<summary>References</summary>
+
+- Teradata and Snowflake behaviour: the sources are listed in [`differences.md`](docs/differences.md#sources)
+- Snowflake: [key-pair authentication](https://docs.snowflake.com/en/user-guide/key-pair-auth), [resource monitors](https://docs.snowflake.com/en/user-guide/resource-monitors)
+- dbt: [how to structure a project](https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview), [supported platforms](https://docs.getdbt.com/docs/supported-data-platforms)
+- Python: [`src` layout](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/)
+- GitHub: [secure use of Actions](https://docs.github.com/en/actions/reference/security/secure-use)
+
+</details>
+
+---
+
+## Swap a platform
+
+The method is the same for any warehouse migration: convert, run in parallel, compare every value. The source and the target can both be replaced.
+
+| Replace | By | What changes |
+|---|---|---|
+| **Teradata** (source) | Oracle, SQL Server, Amazon Redshift | The dialect in `convert.py` ([sqlglot](https://github.com/tobymao/sqlglot) reads all three), and the emulated behaviour: every system has its own rules for rounding, letter case and `NULL` |
+| **Snowflake** (target) | DuckDB | Nothing: `--target duckdb`. **Verified** in CI |
+| **Snowflake** (target) | BigQuery, Databricks SQL, Amazon Redshift | A dbt profile, a loader in `warehouse.py`, and a rounding macro for the engine: BigQuery has [`ROUND_HALF_EVEN`](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/mathematical_functions), Databricks has [`bround`](https://docs.databricks.com/aws/en/sql/language-manual/functions/bround). By design, not run |
+
+The reconciliation needs no change. It would show any difference in behaviour that a new platform brings.
+
+---
+
+## Design choices and limits
+
+| Choice | Why |
+|---|---|
+| Compare every value, not samples or totals | Two of the five differences are invisible, or almost invisible, in the totals |
+| One set of dbt models for two targets | CI can check them without a Snowflake account. Only the rounding macro differs per engine |
+| Behaviour fixes are named macros | `case_blind`, `cast_half_even` and `whole_division` say why the code is there |
+| A conflict stops the build | Two different rows for one campaign and day would make the merge choose one silently |
+| DuckDB results only, so far | DuckDB follows the Snowflake behaviour that matters here, but only a run on Snowflake can confirm it |
+| Emulated source | The emulator covers only the behaviour these four jobs use. A real migration would export the results from Teradata |
+| About 13,600 rows | It shows correctness, not performance or cost at scale |
+
+---
+
+## Project structure
+
+```
+teradata-snowflake-migration/
+├── legacy/teradata/            # The legacy tables and BTEQ jobs
+├── migration/converted/        # The same jobs after automatic conversion
+├── dbt/                        # The migrated models, macros and tests
+├── snowflake/setup.sql         # Warehouse, credit limit, role and service user
+├── src/ads_migration/
+│   ├── generate_data.py        # Simulated extracts
+│   ├── legacy_emulator.py      # What the legacy jobs would have produced
+│   ├── convert.py              # Teradata SQL → Snowflake SQL
+│   ├── warehouse.py            # Loading, for DuckDB and Snowflake
+│   ├── reconcile.py            # Row-by-row comparison
+│   └── pipeline.py             # Runs everything
+├── tests/
+├── data/                       # Extracts and legacy results
+├── results/                    # The reconciliation report of the last run
+└── docs/                       # Behaviour differences and the cutover plan
+```

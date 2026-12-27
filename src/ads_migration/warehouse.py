@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from src.generate_data import EXTRACTS, ROOT
+from ads_migration.generate_data import EXTRACTS, ROOT
 
 DUCKDB_PATH = Path(os.getenv("DUCKDB_PATH", str(ROOT / "local.duckdb")))
 RAW_TABLES = {

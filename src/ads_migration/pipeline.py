@@ -1,7 +1,7 @@
 """Run the whole migration and reconcile it.
 
-    python -m src.pipeline                       # DuckDB, no account needed
-    python -m src.pipeline --target snowflake    # see "Run it on Snowflake" in the README
+    python -m ads_migration.pipeline                       # DuckDB, no account needed
+    python -m ads_migration.pipeline --target snowflake    # see "Run it on Snowflake" in the README
 
   1. load the history, build the dbt models, reconcile with the legacy results
   2. load the December delivery (parallel run), build again incrementally, reconcile again
@@ -17,10 +17,10 @@ import os
 import subprocess
 import sys
 
-from src.convert import converted_scripts, for_engine
-from src.generate_data import EXTRACTS, ROOT
-from src.reconcile import Result, reconcile
-from src.warehouse import DUCKDB_PATH, Warehouse
+from ads_migration.convert import converted_scripts, for_engine
+from ads_migration.generate_data import EXTRACTS, ROOT
+from ads_migration.reconcile import Result, reconcile
+from ads_migration.warehouse import DUCKDB_PATH, Warehouse
 
 
 def dbt_build(target: str, full_refresh: bool) -> None:

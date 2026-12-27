@@ -6,8 +6,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
 
-from legacy.emulator import REPORTS, RESULTS, case_blind, read
-from src.warehouse import Warehouse
+from ads_migration.legacy_emulator import REPORTS, RESULTS, case_blind, read
+from ads_migration.warehouse import Warehouse
 
 KEYS = {"ad_performance": 2, "channel_daily": 2, "advertiser_monthly_top10": 2}    # the first n columns
 
