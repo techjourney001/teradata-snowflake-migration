@@ -2,5 +2,5 @@
 *.png binary
 
 # Show SQL in the language statistics
-*.sql linguist-detectable
-*.bteq linguist-language=SQL linguist-detectable
+*.sql linguist-language=SQL linguist-detectable=true
+*.bteq linguist-language=SQL linguist-detectable=true
