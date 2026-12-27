@@ -1,0 +1,29 @@
+---
+config:
+  look: classic
+  theme: base
+  themeVariables:
+    fontFamily: Arial
+    primaryColor: "#eaf2fb"
+    primaryBorderColor: "#1f4e79"
+    primaryTextColor: "#1f2937"
+    lineColor: "#475569"
+    clusterBkg: "#f8fafc"
+    clusterBorder: "#94a3b8"
+    fontSize: 16px
+    edgeLabelBackground: "#ffffff"
+  flowchart:
+    useMaxWidth: false
+    wrappingWidth: 400
+    nodeSpacing: 30
+    rankSpacing: 40
+---
+flowchart LR
+    X[Extracts<br/>history + December] --> R[(raw)]
+    R --> S[dbt staging<br/>deduplicate, latest snapshot] --> M[(dbt marts<br/>incremental merge)]
+    L[Legacy Teradata SQL] -->|sqlglot| C[(converted<br/>straight conversion)]
+    R --> C
+    X --> E[Teradata emulator<br/>plain Python] --> B[Legacy results]
+    M --> Q{Reconcile<br/>every row and column}
+    C --> Q
+    B --> Q

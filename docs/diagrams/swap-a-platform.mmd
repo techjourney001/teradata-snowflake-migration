@@ -1,0 +1,31 @@
+---
+config:
+  look: classic
+  theme: base
+  themeVariables:
+    fontFamily: Arial
+    primaryColor: "#eaf2fb"
+    primaryBorderColor: "#1f4e79"
+    primaryTextColor: "#1f2937"
+    lineColor: "#475569"
+    clusterBkg: "#f8fafc"
+    clusterBorder: "#94a3b8"
+    fontSize: 16px
+    edgeLabelBackground: "#ffffff"
+  flowchart:
+    useMaxWidth: false
+    wrappingWidth: 400
+    nodeSpacing: 30
+    rankSpacing: 40
+---
+flowchart LR
+    SO["<b>Source</b><br/>Teradata<br/>⇄ Oracle · SQL Server<br/>Amazon Redshift"]:::design --> CORE
+    EX["<b>Extract files</b><br/>Local folder<br/>⇄ S3 · Azure Blob<br/>Google Cloud Storage"]:::design --> CORE
+    CORE["<b>Migration method</b><br/>convert, run in parallel,<br/>compare every value<br/><i>stays the same</i>"]:::core
+    CORE --> W{{"<b>Warehouse interface</b><br/>--target"}}:::core
+    W --> DU["<b>DuckDB</b><br/>runs in CI"]:::verified
+    W --> SN["<b>Snowflake</b><br/>written, not run yet"]:::design
+    W --> OT["<b>BigQuery · Redshift<br/>Databricks SQL</b><br/>four steps to add"]:::design
+    classDef core fill:#1f4e79,stroke:#1f4e79,color:#ffffff
+    classDef verified fill:#d9f2e3,stroke:#1a7f37,stroke-width:2px,color:#10331c
+    classDef design fill:#f3f4f6,stroke:#6b7280,stroke-dasharray:5 4,color:#1f2937
