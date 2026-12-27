@@ -1,6 +1,6 @@
 # Where the same SQL gives a different answer
 
-An automatic conversion fixes the syntax. These five differences are about behaviour: the converted statement runs without an error and returns other numbers. Each effect below was measured by leaving out only that one fix and reconciling again (both deliveries, DuckDB).
+An automatic conversion fixes the syntax. These five differences are about behaviour: the converted statement runs without an error and returns other numbers. Each effect below was measured by leaving out only that one fix and reconciling again (both deliveries). The measurements were made on DuckDB, which behaves like the Snowflake column in these cases; for number 5, `NULLS FIRST` was set explicitly.
 
 | # | Teradata (Teradata session mode, default settings) | Snowflake | Effect if missed | Fix |
 |---|---|---|---|---|

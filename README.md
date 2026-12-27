@@ -1,6 +1,8 @@
 # Teradata to Snowflake Migration, Reconciled to the Penny
 
-> **Personal project.** Migrates a small advertising warehouse from Teradata SQL to Snowflake and dbt, then compares every row and column with the legacy results. The data is simulated, and there is no real Teradata system behind it: the legacy results come from a Python emulator of documented Teradata behaviour.
+> **Personal project.** Converts a small advertising warehouse from Teradata SQL to dbt models for Snowflake, then compares every row and column with the legacy results. The data is simulated, and there is no real Teradata system behind it: the legacy results come from a Python emulator of documented Teradata behaviour.
+>
+> **Status:** verified on DuckDB, locally and in CI. The Snowflake setup, loading and dbt target are written but have not been run on a Snowflake account yet.
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![Snowflake](https://img.shields.io/badge/Snowflake-29B5E8?logo=snowflake&logoColor=white)
@@ -14,7 +16,7 @@ Converting the SQL is the easy part. A converted query can run without an error 
 
 ## Results
 
-After both deliveries, compared with the legacy results:
+Measured on DuckDB after both deliveries, compared with the legacy results:
 
 | Table | Rows | Straight conversion | dbt models |
 |---|---|---|---|
@@ -45,10 +47,10 @@ flowchart LR
 2. **Parallel run.** December arrives as a second delivery, including rows already sent in November. dbt merges it, and the result is reconciled again.
 3. **Straight conversion.** The legacy jobs, converted automatically, run on the same data to show what would have gone wrong.
 
-- **Two engines, one set of models.** The dbt models run on DuckDB in CI and on Snowflake. Only the rounding macro differs per engine.
+- **Two targets, one set of models.** The dbt models are written for Snowflake and also run on DuckDB, so CI can check them without an account. Only the rounding macro differs per engine.
 - **Independent check.** The emulator shares no code with the models, so an error in one does not hide in the other.
 - **Safe to run again.** Loading a delivery twice replaces it, and the merge does not duplicate rows.
-- **Cost control on Snowflake.** X-Small warehouse, suspended after 60 seconds, with a hard stop at 5 credits.
+- **Cost control designed in.** The Snowflake setup uses an X-Small warehouse, suspended after 60 seconds, with a hard stop at 5 credits.
 
 ## Project Structure
 
@@ -82,6 +84,8 @@ python -m src.pipeline
 
 ### Run It on Snowflake
 
+Not tested on a Snowflake account yet.
+
 1. Create a key pair outside the repository:
    ```bash
    openssl genrsa 2048 | openssl pkcs8 -topk8 -nocrypt -inform PEM -out ~/.snowflake/ads_migration.p8
@@ -95,6 +99,7 @@ python -m src.pipeline
 
 ## Limitations
 
+- **Snowflake run pending.** DuckDB follows the Snowflake behaviour that matters here (duplicates, letter case, rounding, division), but only a run on Snowflake can confirm it.
 - **Emulated source.** The emulator covers only the Teradata behaviour these jobs use. In a real migration the legacy results would be exported from Teradata itself.
 - **Small data.** About 13,600 rows, so this shows correctness, not performance or cost at scale.
 - **Four jobs.** Stored procedures, macros and security roles are not covered.
