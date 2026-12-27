@@ -13,3 +13,11 @@
 
 - After changing a legacy job, run `python -m ads_migration.convert`. After changing the generator or the emulator, run both of them again. The tests fail if the committed files are out of date.
 - Never change the legacy results to make a model match. Find the difference in behaviour and record it in `docs/differences.md`.
+
+## Diagrams
+
+The diagrams in the README are PNG files, so they load quickly. To change one, edit its `.mmd` source in `docs/diagrams/` and export it again:
+
+```bash
+npx -p @mermaid-js/mermaid-cli mmdc -i docs/diagrams/architecture.mmd -o docs/diagrams/architecture.png -s 2
+```
