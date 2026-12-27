@@ -1,0 +1,19 @@
+.LOGON tdprod/rpt_ads
+-- Top 10 advertisers by revenue in each month. Advertisers with no activity have NULL revenue.
+INSERT INTO ADS_RPT.ADVERTISER_MONTHLY_TOP10
+SEL m.month_start, a.advertiser_id, r.revenue_gbp, r.platform_fee_gbp,
+    RANK() OVER (PARTITION BY m.month_start ORDER BY r.revenue_gbp DESC) AS revenue_rank
+FROM ADS_DW.ADVERTISER a
+CROSS JOIN (
+    SEL DISTINCT event_date - EXTRACT(DAY FROM event_date) + 1 AS month_start FROM ADS_DW.AD_PERFORMANCE
+) m
+LEFT JOIN (
+    SEL c.advertiser_id, f.event_date - EXTRACT(DAY FROM f.event_date) + 1 AS month_start,
+        SUM(f.revenue_gbp) AS revenue_gbp, SUM(f.platform_fee_gbp) AS platform_fee_gbp
+    FROM ADS_DW.AD_PERFORMANCE f
+    INNER JOIN ADS_DW.CAMPAIGN c ON f.campaign_id = c.campaign_id
+    GROUP BY 1, 2
+) r ON r.advertiser_id = a.advertiser_id AND r.month_start = m.month_start
+QUALIFY revenue_rank <= 10;
+.IF ERRORCODE <> 0 THEN .QUIT 8;
+.LOGOFF

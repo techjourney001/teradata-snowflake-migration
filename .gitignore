@@ -1,0 +1,12 @@
+local.duckdb*
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+logs/
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.p8
+*.pem
+.env

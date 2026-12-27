@@ -1,0 +1,25 @@
+version: 2
+models:
+  - name: ad_performance
+    description: One row per campaign and day. Replaces the SET table ADS_DW.AD_PERFORMANCE.
+    columns:
+      - name: campaign_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_campaigns'), field: campaign_id}
+      - name: platform_fee_gbp
+        description: Revenue x fee rate in pence, an exact half rounded to the even digit as in Teradata.
+        data_tests: [not_null]
+  - name: channel_daily
+    description: One row per day and channel. Replaces 03_channel_daily.bteq.
+    columns:
+      - name: channel
+        data_tests:
+          - accepted_values:
+              arguments: {values: [display, search, programmatic, email]}
+  - name: advertiser_monthly_top10
+    description: The ten advertisers with the most revenue in each month. Replaces 04_advertiser_monthly.bteq.
+    columns:
+      - name: revenue_rank
+        data_tests: [not_null]

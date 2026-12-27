@@ -1,0 +1,5 @@
+dbt-core==1.12.8
+dbt-duckdb==1.12.0
+dbt-snowflake==1.12.6
+duckdb==2.0.1
+sqlglot==30.41.0

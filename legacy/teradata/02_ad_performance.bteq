@@ -1,0 +1,12 @@
+.LOGON tdprod/etl_ads
+-- Redelivered rows are not filtered here: the job relies on the SET table to discard them.
+-- The CAST rounds the fee to pence.
+INSERT INTO ADS_DW.AD_PERFORMANCE
+SEL d.campaign_id, d.event_date, d.impressions, d.clicks, d.revenue_gbp,
+    CAST(d.revenue_gbp * a.fee_rate AS DECIMAL(12,2)) AS platform_fee_gbp
+FROM ADS_STG.AD_PERFORMANCE_DELIVERY d
+INNER JOIN ADS_DW.CAMPAIGN c ON d.campaign_id = c.campaign_id
+INNER JOIN ADS_DW.ADVERTISER a ON c.advertiser_id = a.advertiser_id;
+.IF ERRORCODE <> 0 THEN .QUIT 8;
+COLLECT STATISTICS COLUMN (event_date) ON ADS_DW.AD_PERFORMANCE;
+.LOGOFF

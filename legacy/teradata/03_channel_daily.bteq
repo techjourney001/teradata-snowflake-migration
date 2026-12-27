@@ -1,0 +1,14 @@
+.LOGON tdprod/rpt_ads
+-- Clicks per 1,000 impressions is a whole number: BIGINT divided by BIGINT truncates.
+INSERT INTO ADS_RPT.CHANNEL_DAILY
+SEL f.event_date, c.channel,
+    SUM(f.impressions) AS impressions,
+    SUM(f.clicks) AS clicks,
+    SUM(f.revenue_gbp) AS revenue_gbp,
+    SUM(f.platform_fee_gbp) AS platform_fee_gbp,
+    SUM(f.clicks) * 1000 / NULLIFZERO(SUM(f.impressions)) AS clicks_per_mille
+FROM ADS_DW.AD_PERFORMANCE f
+INNER JOIN ADS_DW.CAMPAIGN c ON f.campaign_id = c.campaign_id
+GROUP BY f.event_date, c.channel;
+.IF ERRORCODE <> 0 THEN .QUIT 8;
+.LOGOFF

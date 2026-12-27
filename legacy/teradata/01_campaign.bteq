@@ -1,0 +1,9 @@
+.LOGON tdprod/etl_ads
+-- Keep the latest snapshot of each campaign
+INSERT INTO ADS_DW.CAMPAIGN
+SEL campaign_id, advertiser_id, channel, start_date, end_date
+FROM ADS_STG.CAMPAIGN_SNAPSHOT
+QUALIFY ROW_NUMBER() OVER (PARTITION BY campaign_id ORDER BY snapshot_date DESC) = 1;
+.IF ERRORCODE <> 0 THEN .QUIT 8;
+COLLECT STATISTICS COLUMN (campaign_id) ON ADS_DW.CAMPAIGN;
+.LOGOFF

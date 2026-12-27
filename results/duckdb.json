@@ -1,0 +1,129 @@
+{
+  "target": "duckdb",
+  "dbt_models_2024-11": {
+    "ad_performance": {
+      "table": "ad_performance",
+      "legacy_rows": 12055,
+      "migrated_rows": 12055,
+      "missing": 0,
+      "unexpected": 0,
+      "different": {},
+      "differing_rows": 0,
+      "revenue_difference_gbp": "0.00",
+      "fee_difference_gbp": "0.00",
+      "matches": true
+    },
+    "channel_daily": {
+      "table": "channel_daily",
+      "legacy_rows": 1332,
+      "migrated_rows": 1332,
+      "missing": 0,
+      "unexpected": 0,
+      "different": {},
+      "differing_rows": 0,
+      "revenue_difference_gbp": "0.00",
+      "fee_difference_gbp": "0.00",
+      "matches": true
+    },
+    "advertiser_monthly_top10": {
+      "table": "advertiser_monthly_top10",
+      "legacy_rows": 110,
+      "migrated_rows": 110,
+      "missing": 0,
+      "unexpected": 0,
+      "different": {},
+      "differing_rows": 0,
+      "revenue_difference_gbp": "0.00",
+      "fee_difference_gbp": "0.00",
+      "matches": true
+    }
+  },
+  "dbt_models_2024-12": {
+    "ad_performance": {
+      "table": "ad_performance",
+      "legacy_rows": 13548,
+      "migrated_rows": 13548,
+      "missing": 0,
+      "unexpected": 0,
+      "different": {},
+      "differing_rows": 0,
+      "revenue_difference_gbp": "0.00",
+      "fee_difference_gbp": "0.00",
+      "matches": true
+    },
+    "channel_daily": {
+      "table": "channel_daily",
+      "legacy_rows": 1456,
+      "migrated_rows": 1456,
+      "missing": 0,
+      "unexpected": 0,
+      "different": {},
+      "differing_rows": 0,
+      "revenue_difference_gbp": "0.00",
+      "fee_difference_gbp": "0.00",
+      "matches": true
+    },
+    "advertiser_monthly_top10": {
+      "table": "advertiser_monthly_top10",
+      "legacy_rows": 120,
+      "migrated_rows": 120,
+      "missing": 0,
+      "unexpected": 0,
+      "different": {},
+      "differing_rows": 0,
+      "revenue_difference_gbp": "0.00",
+      "fee_difference_gbp": "0.00",
+      "matches": true
+    }
+  },
+  "straight_conversion": {
+    "ad_performance": {
+      "table": "ad_performance",
+      "legacy_rows": 13548,
+      "migrated_rows": 13610,
+      "missing": 0,
+      "unexpected": 62,
+      "different": {
+        "platform_fee_gbp": 439
+      },
+      "differing_rows": 439,
+      "revenue_difference_gbp": "39806.03",
+      "fee_difference_gbp": "3531.17",
+      "matches": false
+    },
+    "channel_daily": {
+      "table": "channel_daily",
+      "legacy_rows": 1456,
+      "migrated_rows": 3450,
+      "missing": 0,
+      "unexpected": 1994,
+      "different": {
+        "impressions": 1376,
+        "clicks": 1376,
+        "revenue_gbp": 1376,
+        "platform_fee_gbp": 1379,
+        "clicks_per_mille": 1456
+      },
+      "differing_rows": 1456,
+      "revenue_difference_gbp": "39806.03",
+      "fee_difference_gbp": "3531.17",
+      "matches": false
+    },
+    "advertiser_monthly_top10": {
+      "table": "advertiser_monthly_top10",
+      "legacy_rows": 120,
+      "migrated_rows": 120,
+      "missing": 2,
+      "unexpected": 2,
+      "different": {
+        "platform_fee_gbp": 87,
+        "revenue_gbp": 17,
+        "revenue_rank": 6
+      },
+      "differing_rows": 87,
+      "revenue_difference_gbp": "13829.64",
+      "fee_difference_gbp": "1941.72",
+      "matches": false
+    }
+  }
+}
